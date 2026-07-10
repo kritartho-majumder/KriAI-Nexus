@@ -1,0 +1,21 @@
+APP_NAME = "KriAI Nexus"
+
+VERSION = "0.9.0"
+
+DEFAULT_CHAT_MODEL = "openai/gpt-chat-latest"
+
+DEFAULT_VISION_MODEL = "google/gemini-2.5-flash"
+
+MAX_HISTORY = 8
+
+MAX_TOKENS = 300
+
+TEMPERATURE = 0.7
+
+ENABLE_MEMORY = True
+
+ENABLE_INTERNET = False
+
+ENABLE_VISION = True
+
+ENABLE_STREAMING = False

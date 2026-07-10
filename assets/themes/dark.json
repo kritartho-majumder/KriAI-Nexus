@@ -1,0 +1,27 @@
+{
+    "background": "#181818",
+
+    "sidebar": "#202123",
+
+    "surface": "#242424",
+
+    "bubble_ai": "#2F3136",
+
+    "bubble_user": "#2563EB",
+
+    "accent": "#4F8CFF",
+
+    "text": "#FFFFFF",
+
+    "text_secondary": "#CFCFCF",
+
+    "border": "#3B3B3B",
+
+    "success": "#22C55E",
+
+    "warning": "#F59E0B",
+
+    "danger": "#EF4444",
+
+    "radius": 18
+}
