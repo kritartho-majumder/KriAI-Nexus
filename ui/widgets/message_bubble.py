@@ -14,6 +14,7 @@ class MessageBubble(ctk.CTkFrame):
         )
 
         self.text = text
+        self.sender = sender
 
         if sender == "user":
             bubble_color = theme.get("bubble_user")
@@ -24,20 +25,20 @@ class MessageBubble(ctk.CTkFrame):
             title = "🤖 KriAI"
             anchor = "w"
 
-        bubble = ctk.CTkFrame(
+        self.bubble = ctk.CTkFrame(
             self,
             fg_color=bubble_color,
             corner_radius=theme.get("radius")
         )
 
-        bubble.pack(
+        self.bubble.pack(
             anchor=anchor,
             padx=10,
             pady=6
         )
 
         header = ctk.CTkFrame(
-            bubble,
+            self.bubble,
             fg_color="transparent"
         )
 
@@ -56,17 +57,19 @@ class MessageBubble(ctk.CTkFrame):
             side="left"
         )
 
-        ctk.CTkLabel(
+        self.time_label = ctk.CTkLabel(
             header,
             text=datetime.now().strftime("%I:%M %p"),
             font=("Segoe UI", 11),
             text_color=theme.get("text_secondary")
-        ).pack(
+        )
+
+        self.time_label.pack(
             side="right"
         )
 
         self.message = ctk.CTkLabel(
-            bubble,
+            self.bubble,
             text=text,
             wraplength=560,
             justify="left",
@@ -81,7 +84,7 @@ class MessageBubble(ctk.CTkFrame):
         )
 
         footer = ctk.CTkFrame(
-            bubble,
+            self.bubble,
             fg_color="transparent"
         )
 
@@ -101,16 +104,24 @@ class MessageBubble(ctk.CTkFrame):
             side="right"
         )
 
-    def copy_text(self):
-
-        self.clipboard_clear()
-        self.clipboard_append(self.text)
-
     def set_text(self, text):
 
         self.text = text
-        self.message.configure(text=text)
+
+        self.message.configure(
+            text=text
+        )
+
+        self.update_idletasks()
 
     def get_text(self):
 
         return self.text
+
+    def copy_text(self):
+
+        self.clipboard_clear()
+
+        self.clipboard_append(
+            self.text
+        )
