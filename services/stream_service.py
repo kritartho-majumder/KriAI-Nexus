@@ -12,7 +12,6 @@ from config import (
 from services.model_manager import model_manager
 from services.chat_service import build_messages
 
-
 load_dotenv()
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -65,47 +64,56 @@ class StreamService:
         file_content=""
     ):
 
-        response = requests.post(
-            self.url,
-            headers=self.headers(),
-            json=self.payload(
-                message,
-                file_name,
-                file_content
-            ),
-            stream=True,
-            timeout=120
-        )
+        try:
 
-        response.raise_for_status()
+            response = requests.post(
+                self.url,
+                headers=self.headers(),
+                json=self.payload(
+                    message,
+                    file_name,
+                    file_content
+                ),
+                stream=True,
+                timeout=120
+            )
 
-        for line in response.iter_lines():
+            response.raise_for_status()
 
-            if not line:
-                continue
+            for line in response.iter_lines():
 
-            line = line.decode("utf-8")
+                if not line:
+                    continue
 
-            if not line.startswith("data: "):
-                continue
+                line = line.decode("utf-8")
 
-            data = line[6:]
+                if not line.startswith("data: "):
+                    continue
 
-            if data == "[DONE]":
-                break
+                data = line[6:]
+
+                if data == "[DONE]":
+                    break
+
+                try:
+
+                    obj = json.loads(data)
+
+                    delta = (
+                        obj["choices"][0]
+                        .get("delta", {})
+                        .get("content", "")
+                    )
+
+                    if delta:
+                        yield delta
+
+                except Exception:
+                    continue
+
+        finally:
 
             try:
-
-                obj = json.loads(data)
-
-                delta = (
-                    obj["choices"][0]
-                    .get("delta", {})
-                    .get("content", "")
-                )
-
-                if delta:
-                    yield delta
-
+                response.close()
             except Exception:
-                continue
+                pass
