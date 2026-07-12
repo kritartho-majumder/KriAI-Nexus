@@ -5,13 +5,13 @@ import threading
 import os
 
 from voice.listen import listen
-from voice.speak import speak
 
 from files.file_reader import get_file_text
-from services.ai_service import ask_ai
+
+from services.stream_service import StreamService
+from services.history_service import history
 
 from ui.widgets.chat_area import ChatArea
-
 from ui.renderers.markdown_renderer import MarkdownRenderer
 
 
@@ -23,6 +23,10 @@ class ChatPage(ctk.CTkFrame):
 
         self.file_name = ""
         self.file_content = ""
+
+        self.stream = StreamService()
+
+        self.full_reply = ""
 
         title = ctk.CTkLabel(
             self,
@@ -43,10 +47,23 @@ class ChatPage(ctk.CTkFrame):
             pady=(0, 10)
         )
 
-        self.chat.add_message(
-        "Welcome to KriAI Nexus!\n\nHow can I help you today?",
-        "ai"
-        )
+        messages = history.all_messages()
+
+        if messages:
+
+            for sender, message in messages:
+
+                self.chat.add_message(
+                    message,
+                    sender
+                )
+
+        else:
+
+            self.chat.add_message(
+                "Welcome to KriAI Nexus!\n\nHow can I help you today?",
+                "ai"
+            )
 
         bottom = ctk.CTkFrame(
             self,
@@ -117,6 +134,8 @@ class ChatPage(ctk.CTkFrame):
             padx=5
         )
 
+        self.chat.scroll_to_bottom()
+
     def upload_file(self):
 
         path = filedialog.askopenfilename(
@@ -133,6 +152,7 @@ class ChatPage(ctk.CTkFrame):
             return
 
         self.file_name = os.path.basename(path)
+
         self.file_content = get_file_text(path)
 
         self.chat.add_message(
@@ -161,17 +181,14 @@ class ChatPage(ctk.CTkFrame):
             "user"
         )
 
-        self.send_btn.configure(
-            state="disabled"
+        history.save(
+            "user",
+            message
         )
 
-        self.upload_btn.configure(
-            state="disabled"
-        )
+        self.disable_controls()
 
-        self.voice_btn.configure(
-            state="disabled"
-        )
+        self.full_reply = ""
 
         self.thinking = self.chat.add_message(
             "Thinking...",
@@ -224,53 +241,75 @@ class ChatPage(ctk.CTkFrame):
 
         try:
 
-            reply = ask_ai(
+            for chunk in self.stream.stream(
                 message,
                 self.file_name,
                 self.file_content
-            )
+            ):
+
+                self.full_reply += chunk
+
+                self.after(
+                    0,
+                    lambda txt=self.full_reply: self.update_stream(txt)
+                )
 
         except Exception as e:
 
-            reply = f"❌ Error:\n\n{str(e)}"
+            self.full_reply = f"❌ Error\n\n{e}"
 
         self.after(
             0,
-            lambda: self.finish_reply(reply)
+            self.finish_stream
         )
 
-    def finish_reply(self, reply):
+    def update_stream(self, text):
 
         try:
 
-            if self.thinking.winfo_exists():
-                self.thinking.destroy()
+            self.thinking.set_text(text)
+
+            self.chat.scroll_to_bottom()
 
         except Exception:
+
             pass
 
-        reply = MarkdownRenderer(reply).render()
+    def finish_stream(self):
 
-        self.chat.add_message(
-            reply,
-            "ai"
+        try:
+
+            reply = MarkdownRenderer(
+                self.full_reply
+            ).render()
+
+            self.thinking.set_text(
+                reply
+            )
+
+            self.chat.scroll_to_bottom()
+
+        except Exception:
+
+            self.chat.add_message(
+                self.full_reply,
+                "ai"
+            )
+
+        history.save(
+            "ai",
+            self.full_reply
         )
 
-        self.send_btn.configure(
-            state="normal"
-        )
+        self.enable_controls()
 
-        self.upload_btn.configure(
-            state="normal"
-        )
-
-        self.voice_btn.configure(
-            state="normal"
-        )
+        self.reset_uploaded_file()
 
         self.entry.focus_force()
 
     def clear_chat(self):
+
+        history.clear()
 
         self.chat.clear()
 

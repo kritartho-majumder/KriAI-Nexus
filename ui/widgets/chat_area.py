@@ -15,7 +15,11 @@ class ChatArea(ctk.CTkScrollableFrame):
 
         self.messages = []
 
-    def add_message(self, text, sender="ai"):
+    def add_message(
+        self,
+        text,
+        sender="ai"
+    ):
 
         bubble = MessageBubble(
             self,
@@ -29,7 +33,9 @@ class ChatArea(ctk.CTkScrollableFrame):
             pady=6
         )
 
-        self.messages.append(bubble)
+        self.messages.append(
+            bubble
+        )
 
         self.after(
             10,
@@ -38,14 +44,31 @@ class ChatArea(ctk.CTkScrollableFrame):
 
         return bubble
 
-    def scroll_to_bottom(self):
+    def update_last_message(
+        self,
+        text
+    ):
 
-        self.update_idletasks()
+        if not self.messages:
+            return
 
-        try:
-            self._parent_canvas.yview_moveto(1.0)
-        except Exception:
-            pass
+        bubble = self.messages[-1]
+
+        bubble.set_text(
+            text
+        )
+
+        self.after(
+            1,
+            self.scroll_to_bottom
+        )
+
+    def last_message(self):
+
+        if self.messages:
+            return self.messages[-1]
+
+        return None
 
     def clear(self):
 
@@ -54,9 +77,16 @@ class ChatArea(ctk.CTkScrollableFrame):
 
         self.messages.clear()
 
-    def last_message(self):
+    def scroll_to_bottom(self):
 
-        if self.messages:
-            return self.messages[-1]
+        self.update_idletasks()
 
-        return None
+        try:
+
+            self._parent_canvas.yview_moveto(
+                1.0
+            )
+
+        except Exception:
+
+            pass
