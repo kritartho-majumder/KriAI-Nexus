@@ -20,11 +20,10 @@ API_KEY = os.getenv("OPENROUTER_API_KEY")
 class StreamService:
 
     def __init__(self):
-
         self.url = "https://openrouter.ai/api/v1/chat/completions"
+        self.stop_requested = False
 
     def headers(self):
-
         return {
             "Authorization": f"Bearer {API_KEY}",
             "Content-Type": "application/json",
@@ -38,24 +37,29 @@ class StreamService:
         file_name="",
         file_content=""
     ):
-
         return {
-
             "model": model_manager.get_model("chat"),
-
             "temperature": TEMPERATURE,
-
             "max_tokens": MAX_TOKENS,
-
             "stream": True,
-
             "messages": build_messages(
                 message,
                 file_name,
                 file_content
             )
-
         }
+
+    def stop(self):
+        """
+        Request the current stream to stop.
+        """
+        self.stop_requested = True
+
+    def reset(self):
+        """
+        Reset stop flag before starting a new request.
+        """
+        self.stop_requested = False
 
     def stream(
         self,
@@ -63,6 +67,10 @@ class StreamService:
         file_name="",
         file_content=""
     ):
+
+        self.reset()
+
+        response = None
 
         try:
 
@@ -81,6 +89,9 @@ class StreamService:
             response.raise_for_status()
 
             for line in response.iter_lines():
+
+                if self.stop_requested:
+                    break
 
                 if not line:
                     continue
@@ -113,7 +124,10 @@ class StreamService:
 
         finally:
 
-            try:
-                response.close()
-            except Exception:
-                pass
+            self.stop_requested = False
+
+            if response is not None:
+                try:
+                    response.close()
+                except Exception:
+                    pass
