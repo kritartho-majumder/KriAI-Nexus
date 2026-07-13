@@ -86,7 +86,8 @@ class StreamService:
                 timeout=120
             )
 
-            response.raise_for_status()
+            if response.status_code != 200:
+                response.raise_for_status()
 
             for line in response.iter_lines():
 

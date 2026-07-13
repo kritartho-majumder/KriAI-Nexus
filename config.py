@@ -2,7 +2,7 @@ APP_NAME = "KriAI Nexus"
 
 VERSION = "0.9.0"
 
-DEFAULT_CHAT_MODEL = "openai/gpt-chat-latest"
+DEFAULT_CHAT_MODEL = "qwen/qwen3-next-80b-a3b-instruct:free"
 
 DEFAULT_VISION_MODEL = "google/gemini-2.5-flash"
 

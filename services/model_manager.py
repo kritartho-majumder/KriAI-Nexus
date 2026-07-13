@@ -4,13 +4,13 @@ class ModelManager:
 
         self.models = {
 
-            "chat": "qwen/qwen3-next-80b-a3b-instruct:free",
+            "chat": "openai/gpt-oss-20b:free",
 
-            "vision": "google/gemini-2.5-flash",
+            "vision": "google/gemma-4-31b-it:free",
 
-            "reasoning": "qwen/qwen3-next-80b-a3b-instruct:free",
+            "reasoning": "openai/gpt-oss-120b:free",
 
-            "coding": "qwen/qwen3-next-80b-a3b-instruct:free"
+            "coding": "qwen/qwen3-coder:free"
         }
 
 
