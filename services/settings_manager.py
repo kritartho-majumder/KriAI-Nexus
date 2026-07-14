@@ -12,8 +12,12 @@ DEFAULT_SETTINGS = {
     "internet": False,
     "vision": True,
     "streaming": False,
-    "chat_model": "openai/gpt-chat-latest",
-    "vision_model": "google/gemini-2.5-flash",
+
+    "chat_model": "openai/gpt-oss-20b:free",
+    "reasoning_model": "openai/gpt-oss-120b:free",
+    "coding_model": "qwen/qwen3-coder:free",
+    "vision_model": "google/gemma-4-31b-it:free",
+
     "temperature": 0.7,
     "max_tokens": 300,
     "max_history": 8

@@ -1,3 +1,4 @@
+from services.settings_manager import settings
 class ModelManager:
 
     def __init__(self):
@@ -16,10 +17,19 @@ class ModelManager:
 
     def get_model(self, task):
 
-        return self.models.get(
-            task,
-            self.models["chat"]
-        )
+        if task == "chat":
+            return settings.get("chat_model")
+
+        if task == "vision":
+            return settings.get("vision_model")
+
+        if task == "reasoning":
+            return settings.get("reasoning_model")
+
+        if task == "coding":
+            return settings.get("coding_model")
+
+        return settings.get("chat_model")
 
 
     def set_model(self, task, model):

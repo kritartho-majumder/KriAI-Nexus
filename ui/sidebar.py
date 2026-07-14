@@ -25,7 +25,7 @@ class Sidebar(ctk.CTkFrame):
             ("📄 PDF AI", None),
             ("🖼 Vision AI", None),
             ("📜 History", None),
-            ("⚙ Settings", None),
+            ("⚙ Settings", self.master.show_settings),
         ]
 
         for text, command in buttons:

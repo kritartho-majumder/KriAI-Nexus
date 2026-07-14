@@ -3,6 +3,7 @@ import customtkinter as ctk
 from ui.sidebar import Sidebar
 from ui.dashboard import Dashboard
 from ui.chat_page import ChatPage
+from ui.settings_page import SettingsPage
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -40,6 +41,11 @@ class App(ctk.CTk):
     def show_chat(self):
         self.clear_page()
         self.current_page = ChatPage(self.container)
+        self.current_page.pack(fill="both", expand=True)
+
+    def show_settings(self):
+        self.clear_page()
+        self.current_page = SettingsPage(self.container)
         self.current_page.pack(fill="both", expand=True)
 
 

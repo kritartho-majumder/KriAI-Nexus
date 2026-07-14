@@ -1,5 +1,6 @@
 import customtkinter as ctk
 
+from config import VERSION
 from services.settings_manager import settings
 
 
@@ -93,10 +94,11 @@ class SettingsPage(ctk.CTkFrame):
         self.model = ctk.CTkComboBox(
             self,
             values=[
-                "openai/gpt-chat-latest",
-                "google/gemini-2.5-flash",
-                "anthropic/claude-sonnet-4",
-                "deepseek/deepseek-chat-v3"
+                "openai/gpt-oss-20b:free",
+                "openai/gpt-oss-120b:free",
+                "qwen/qwen3-coder:free",
+                "google/gemma-4-31b-it:free",
+                "meta-llama/llama-3.3-70b-instruct:free"
             ],
             command=self.model_changed,
             width=350
@@ -127,7 +129,7 @@ class SettingsPage(ctk.CTkFrame):
 
         ctk.CTkLabel(
             about,
-            text="Version 0.9.1"
+            text=f"Version {VERSION}"
         ).pack()
 
         ctk.CTkLabel(
